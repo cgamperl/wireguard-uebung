@@ -48,14 +48,14 @@ Client-VM A zu. Die Gegenrichtung (Client-VM A zu Router-VM B) wird mit vertausc
 Werten auf dieselbe Weise eingerichtet.
 
 Die Tunnel-Pakete der Client-VM B laufen als gewöhnliche UDP-Pakete über die NAT der
-Router-VM B in das Kursnetzwerk und von dort an die externe IP-Adresse 172.16.5.113 der
+Router-VM B in das Kursnetzwerk und von dort an die externe IP-Adresse 172.20.1.113 der
 Router-VM A.
 
 ### Adressen festlegen
 
 Das Tunnel-Netz Ihres WireGuard-Servers wird nach derselben Regel gebildet wie Ihr
 host-only LAN: Das letzte Oktett der IP-Adresse Ihrer Router-VM im Kursnetzwerk bestimmt
-das Subnetz. Bei der IP-Adresse 172.16.5.**113** lautet das Tunnel-Netz 10.**113**.0.0/24.
+das Subnetz. Bei der IP-Adresse 172.20.1.**113** lautet das Tunnel-Netz 10.**113**.0.0/24.
 
 Alle Beispiele dieser Übung verwenden die Werte aus der Netzwerkskizze. Tragen Sie
 gemeinsam mit Ihrer Übungspartnerin bzw. Ihrem Übungspartner die tatsächlichen Werte
@@ -63,7 +63,7 @@ beider Arbeitsplätze ein:
 
 | Wert | Beispiel Arbeitsplatz A | Beispiel Arbeitsplatz B | Arbeitsplatz A | Arbeitsplatz B |
 |---|---|---|---|---|
-| Router-VM, Adapter „WIFI“ (externe IP-Adresse) | 172.16.5.113 | 172.16.5.114 | | |
+| Router-VM, Adapter „WIFI“ (externe IP-Adresse) | 172.20.1.113 | 172.20.1.114 | | |
 | Router-VM, Adapter „LAN“ (interne IP-Adresse) | 192.168.113.254 | 192.168.114.254 | | |
 | Client-VM | 192.168.113.10 | 192.168.114.10 | | |
 | host-only LAN | 192.168.113.0/24 | 192.168.114.0/24 | | |
@@ -152,7 +152,7 @@ Address = 10.113.0.2/24
 [Peer]
 PublicKey = <Public Key der Router-VM A>
 AllowedIPs = 10.113.0.0/24, 192.168.113.0/24
-Endpoint = 172.16.5.113:51820
+Endpoint = 172.20.1.113:51820
 PersistentKeepalive = 25
 ```
 
@@ -251,7 +251,7 @@ fehl, liegt die Ursache in dem Abschnitt, der hinzugekommen ist.
 
 | Test | Befehl (Beispiel Client-VM B) | Prüft |
 |---|---|---|
-| 1 | `ping 172.16.5.113` | externe IP-Adresse der Partner-Router-VM, erreichbar über die eigene NAT |
+| 1 | `ping 172.20.1.113` | externe IP-Adresse der Partner-Router-VM, erreichbar über die eigene NAT |
 | 2 | `ping 10.113.0.1` | Tunnel, Keys und Firewall-Regeln der Partner-Router-VM |
 | 3 | `ping 192.168.113.254` | interne IP-Adresse der Partner-Router-VM, Route über den Tunnel |
 | 4 | `ping 192.168.113.10` | interne IP-Adresse der Partner-Client-VM, IP-Forwarding der Partner-Router-VM |

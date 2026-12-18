@@ -14,7 +14,7 @@
   <path d="M855,150 C855,40 345,40 345,140" fill="none" stroke="#2d8800" stroke-width="3" stroke-dasharray="9,6" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
   <rect x="380" y="38" width="200" height="40" rx="4" fill="#ffffff"/>
   <text x="480" y="54" text-anchor="middle" font-weight="bold" fill="#2d8800">WireGuard-Tunnel 10.113.0.0/24</text>
-  <text x="480" y="70" text-anchor="middle" fill="#2d8800">UDP 51820 zu 172.16.5.113</text>
+  <text x="480" y="70" text-anchor="middle" fill="#2d8800">UDP 51820 zu 172.20.1.113</text>
 
   <!-- LAN A -->
   <line x1="190" y1="190" x2="260" y2="190" stroke="#555" stroke-width="2"/>
@@ -31,7 +31,7 @@
   <rect x="260" y="140" width="170" height="110" rx="6" fill="#fff3e0" stroke="#ef6c00" stroke-width="1.5"/>
   <text x="345" y="163" text-anchor="middle" font-weight="bold">Router-VM A</text>
   <text x="345" y="183" text-anchor="middle">LAN: 192.168.113.254</text>
-  <text x="345" y="201" text-anchor="middle">WIFI: 172.16.5.113</text>
+  <text x="345" y="201" text-anchor="middle">WIFI: 172.20.1.113</text>
   <text x="345" y="219" text-anchor="middle" fill="#2d8800">wg-server: 10.113.0.1</text>
   <text x="345" y="237" text-anchor="middle" font-size="11">RRAS-NAT, Forwarding</text>
 
@@ -40,12 +40,12 @@
   <line x1="430" y1="200" x2="480" y2="200" stroke="#555" stroke-width="2"/>
   <line x1="480" y1="200" x2="530" y2="200" stroke="#555" stroke-width="2"/>
   <text x="480" y="298" text-anchor="middle" font-weight="bold" fill="#555">Kursnetzwerk</text>
-  <text x="480" y="314" text-anchor="middle" fill="#555" font-size="11">172.16.5.0/24</text>
+  <text x="480" y="314" text-anchor="middle" fill="#555" font-size="11">172.20.1.0/24</text>
 
   <!-- Router VM B -->
   <rect x="530" y="150" width="170" height="90" rx="6" fill="#fff3e0" stroke="#ef6c00" stroke-width="1.5"/>
   <text x="615" y="173" text-anchor="middle" font-weight="bold">Router-VM B</text>
-  <text x="615" y="193" text-anchor="middle">WIFI: 172.16.5.114</text>
+  <text x="615" y="193" text-anchor="middle">WIFI: 172.20.1.114</text>
   <text x="615" y="211" text-anchor="middle">LAN: 192.168.114.254</text>
   <text x="615" y="229" text-anchor="middle" font-size="11">RRAS-NAT</text>
 
