@@ -40,7 +40,7 @@ und nicht über die Router-VM.
 
 ### Netzwerkskizze
 
-![Netzwerkskizze der Übung site to site](./bilder/topologie-site-to-site.svg)
+<!--@include: ./bilder/topologie-site-to-site.svg-->
 
 Die Pakete der Client-VM B an die Client-VM A laufen unverschlüsselt an die Router-VM B.
 Diese verschlüsselt sie und sendet sie als UDP-Pakete über das Kursnetzwerk an die
@@ -54,15 +54,16 @@ nur die Zuordnung: Jede Router-VM erreicht die Tunnel-Adresse und das host-only 
 Partner-Router-VM über den Tunnel.
 
 Wie in der „Übung: VPN mit WireGuard“ steht **X** für das letzte Oktett der Router-VM von
-Arbeitsplatz A und **Y** für das letzte Oktett der Router-VM von Arbeitsplatz B. Setzen
-Sie die Werte Ihrer Arbeitsplätze ein.
+Arbeitsplatz A und **Y** für das letzte Oktett der Router-VM von Arbeitsplatz B. Die in
+der Kopfzeile unter **A** und **B** eingetragenen Werte gelten auch auf dieser Seite.
+<span class="xy-hint">Ohne Eintrag sind X und Y selbst zu ersetzen.</span>
 
-| Wert | Schema Arbeitsplatz A | Schema Arbeitsplatz B | Arbeitsplatz A | Arbeitsplatz B |
-|---|---|---|---|---|
-| Router-VM, Adapter „WIFI“ (externe IP-Adresse) | 172.20.1.X | 172.20.1.Y | | |
-| Tunnel-Adresse der Router-VM (`wg-server`) | 10.X.0.1 | 10.Y.0.1 | | |
-| host-only LAN | 192.168.X.0/24 | 192.168.Y.0/24 | | |
-| Client-VM | 192.168.X.10 | 192.168.Y.10 | | |
+| Wert | Arbeitsplatz A | Arbeitsplatz B |
+|---|---|---|
+| Router-VM, Adapter „WIFI“ (externe IP-Adresse) | 172.20.1.X | 172.20.1.Y |
+| Tunnel-Adresse der Router-VM (`wg-server`) | 10.X.0.1 | 10.Y.0.1 |
+| host-only LAN | 192.168.X.0/24 | 192.168.Y.0/24 |
+| Client-VM | 192.168.X.10 | 192.168.Y.10 |
 
 ## 2. Tragen Sie die Partner-Router-VM als Peer ein
 

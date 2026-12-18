@@ -48,3 +48,16 @@
     break-after: avoid;
   }
 }
+
+/* Hints about replacing X and Y disappear once both octets are set. */
+html.has-octets .xy-hint {
+  display: none;
+}
+
+/* Network diagrams are inlined so that X and Y are replaced in them too. */
+svg.topologie {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 16px 0;
+}

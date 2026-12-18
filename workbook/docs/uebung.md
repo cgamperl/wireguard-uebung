@@ -41,7 +41,7 @@ NAT“ in den Aufgaben 4 und 7 beschrieben.
 
 ### Netzwerkskizze
 
-![Netzwerkskizze der Übung](./bilder/topologie.svg)
+<!--@include: ./bilder/topologie.svg-->
 
 Die Skizze zeigt eine Richtung: Client-VM B verbindet sich mit Router-VM A und greift auf
 Client-VM A zu. Die Gegenrichtung (Client-VM A zu Router-VM B) wird mit vertauschten
@@ -58,20 +58,24 @@ host-only LAN: Das letzte Oktett der IP-Adresse Ihrer Router-VM im Kursnetzwerk 
 das Subnetz. Bei der IP-Adresse 172.20.1.**113** lautet das Tunnel-Netz 10.**113**.0.0/24.
 
 In dieser Übung steht **X** für das letzte Oktett der Router-VM von Arbeitsplatz A und
-**Y** für das letzte Oktett der Router-VM von Arbeitsplatz B. Setzen Sie in allen
-Adressen, Konfigurationen und Befehlen die Werte Ihrer Arbeitsplätze ein. Tragen Sie
-dazu gemeinsam mit Ihrer Übungspartnerin bzw. Ihrem Übungspartner die tatsächlichen
-Werte beider Arbeitsplätze ein:
+**Y** für das letzte Oktett der Router-VM von Arbeitsplatz B.
 
-| Wert | Schema Arbeitsplatz A | Schema Arbeitsplatz B | Arbeitsplatz A | Arbeitsplatz B |
-|---|---|---|---|---|
-| Router-VM, Adapter „WIFI“ (externe IP-Adresse) | 172.20.1.X | 172.20.1.Y | | |
-| Router-VM, Adapter „LAN“ (interne IP-Adresse) | 192.168.X.254 | 192.168.Y.254 | | |
-| Client-VM | 192.168.X.10 | 192.168.Y.10 | | |
-| host-only LAN | 192.168.X.0/24 | 192.168.Y.0/24 | | |
-| Tunnel-Netz des eigenen Servers | 10.X.0.0/24 | 10.Y.0.0/24 | | |
-| Tunnel-Adresse des eigenen Servers | 10.X.0.1 | 10.Y.0.1 | | |
-| Tunnel-Adresse der Partner-Client-VM | 10.X.0.2 | 10.Y.0.2 | | |
+Legen Sie gemeinsam mit Ihrer Übungspartnerin bzw. Ihrem Übungspartner fest, welcher
+Arbeitsplatz A und welcher B ist, und tragen Sie beide Oktette oben in der Kopfzeile in
+die Felder **A** und **B** ein. Die Seite setzt die Werte dann in alle Adressen,
+Konfigurationen, Befehle und Netzwerkskizzen ein, auch beim Kopieren. Die Werte bleiben
+erhalten, bis der Browser geschlossen wird. <span class="xy-hint">Ohne Eintrag sind X und Y in allen Adressen
+selbst durch die Werte Ihrer Arbeitsplätze zu ersetzen.</span>
+
+| Wert | Arbeitsplatz A | Arbeitsplatz B |
+|---|---|---|
+| Router-VM, Adapter „WIFI“ (externe IP-Adresse) | 172.20.1.X | 172.20.1.Y |
+| Router-VM, Adapter „LAN“ (interne IP-Adresse) | 192.168.X.254 | 192.168.Y.254 |
+| Client-VM | 192.168.X.10 | 192.168.Y.10 |
+| host-only LAN | 192.168.X.0/24 | 192.168.Y.0/24 |
+| Tunnel-Netz des eigenen Servers | 10.X.0.0/24 | 10.Y.0.0/24 |
+| Tunnel-Adresse des eigenen Servers | 10.X.0.1 | 10.Y.0.1 |
+| Tunnel-Adresse der Partner-Client-VM | 10.X.0.2 | 10.Y.0.2 |
 
 ## 2. Installieren Sie WireGuard
 
