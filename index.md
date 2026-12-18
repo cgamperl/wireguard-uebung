@@ -28,14 +28,14 @@ Kernel-Treiber *WireGuardNT*. Routing und RAS (RRAS) unterstützt WireGuard nich
 
 - Transport ausschließlich über UDP, auf einem frei wählbaren Port (üblich: 51820)
 - fest vorgegebene, moderne Kryptografie ohne Aushandlung von Verfahren
-- Authentifizierung über Schlüsselpaare statt über Zertifikate oder Kennwörter
+- Authentifizierung über Key Pairs statt über Zertifikate oder Kennwörter
 - „Cryptokey Routing“: die erlaubten IP-Adressen eines Peers steuern Routing und Filterung
 - nutzbar für host to host, host to network und site to site
 
 ### Peers statt Server und Client
 
 WireGuard unterscheidet technisch nicht zwischen Server und Client. Jeder Endpunkt ist
-ein *Peer* mit einem eigenen Schlüsselpaar. Als „Server“ wird üblicherweise der Peer
+ein *Peer* mit einem eigenen Key Pair. Als „Server“ wird üblicherweise der Peer
 bezeichnet, der auf einem festen UDP-Port auf eingehende Verbindungen wartet
 (`ListenPort`) und unter einer bekannten Adresse erreichbar ist. Als „Client“ wird der
 Peer bezeichnet, der die Adresse des Servers kennt (`Endpoint`) und die Verbindung
@@ -48,28 +48,28 @@ dieselbe Kombination:
 
 | Aufgabe | Verfahren |
 |---|---|
-| Schlüsselaustausch | Curve25519 (Elliptic Curve Diffie-Hellman) |
-| Verschlüsselung und Integritätsschutz | ChaCha20-Poly1305 |
+| Key Exchange | Curve25519 (Elliptic Curve Diffie-Hellman) |
+| Authenticated Encryption (AEAD) | ChaCha20-Poly1305 |
 | Hash-Funktion | BLAKE2s |
-| Handshake-Ablauf | Noise Protocol Framework |
+| Handshake | Noise Protocol Framework |
 
 Da keine Verfahren ausgehandelt werden, entfällt die Angriffsfläche, die bei IPSec und
-SSL/TLS durch das Erzwingen schwächerer Verfahren entsteht (Downgrade-Angriff). Wird
+SSL/TLS durch das Erzwingen schwächerer Verfahren entsteht (Downgrade Attack). Wird
 eines der Verfahren unsicher, erfordert der Wechsel eine neue Protokollversion auf allen
 Peers.
 
-### Schlüssel und Authentifizierung
+### Keys und Authentifizierung
 
-Jeder Peer erzeugt ein Schlüsselpaar aus privatem und öffentlichem Schlüssel. Der
-private Schlüssel verlässt den Peer nicht. Der öffentliche Schlüssel wird dem
+Jeder Peer erzeugt ein Key Pair aus Private Key und Public Key. Der
+Private Key verlässt den Peer nicht. Der Public Key wird dem
 Gegenüber übermittelt und dort in der Konfiguration eingetragen. Ein Peer akzeptiert
-ausschließlich Pakete, die mit dem privaten Schlüssel eines ihm bekannten Peers
+ausschließlich Pakete, die mit dem Private Key eines ihm bekannten Peers
 authentifiziert sind.
 
-Das Verfahren entspricht der Anmeldung mit Schlüsseln bei SSH. Eine PKI mit
-Zertifizierungsstelle, Zertifikatslaufzeiten und Sperrlisten ist nicht erforderlich.
-Daraus folgt umgekehrt: Ein abhanden gekommener privater Schlüssel wird gesperrt, indem
-der zugehörige öffentliche Schlüssel aus der Konfiguration aller Gegenstellen entfernt
+Das Verfahren entspricht der Public-Key-Authentifizierung bei SSH. Eine PKI mit
+Certificate Authority (CA), Zertifikatslaufzeiten und Certificate Revocation Lists (CRL) ist nicht erforderlich.
+Daraus folgt umgekehrt: Ein abhanden gekommener Private Key wird gesperrt, indem
+der zugehörige Public Key aus der Konfiguration aller Gegenstellen entfernt
 wird.
 
 Optional kann zusätzlich ein *Pre-Shared Key* je Peer-Paar konfiguriert werden. Er
@@ -83,7 +83,7 @@ Diese Liste wirkt in beide Richtungen:
 - **Ausgehend** bestimmt sie, an welchen Peer ein Paket verschlüsselt gesendet wird.
   Unter Windows trägt WireGuard für jeden Eintrag eine Route über den Tunnel-Adapter in
   die Routingtabelle ein.
-- **Eingehend** verwirft der Peer jedes entschlüsselte Paket, dessen Absenderadresse
+- **Eingehend** verwirft der Peer jedes entschlüsselte Paket, dessen Source-Adresse
   nicht in den `AllowedIPs` des sendenden Peers liegt.
 
 Auf einem Server steht daher für jeden Client typischerweise genau dessen Tunnel-Adresse
@@ -99,7 +99,7 @@ werden sollen. Der Eintrag `0.0.0.0/0` leitet den gesamten IPv4-Verkehr durch de
   Portscan kann den UDP-Port eines WireGuard-Servers nicht von einem geschlossenen Port
   unterscheiden.
 - Ohne Nutzdaten sendet WireGuard keine Pakete. Liegt ein Client hinter einem NAT-Router,
-  verfällt dessen Übersetzungseintrag nach einer Zeit ohne Verkehr. Die Option
+  verfällt dessen NAT-Eintrag nach einer Zeit ohne Verkehr. Die Option
   `PersistentKeepalive` sendet in festen Abständen ein leeres Paket und hält den Eintrag
   aufrecht.
 - Wechselt ein Client seine öffentliche IP-Adresse (z.B. von WLAN auf Mobilfunk), sendet
@@ -111,13 +111,13 @@ werden sollen. Der Eintrag `0.0.0.0/0` leitet den gesamten IPv4-Verkehr durch de
 WireGuard beschränkt sich auf den verschlüsselten Tunnel. Folgende Funktionen sind nicht
 Teil des Protokolls:
 
-- **Keine Benutzerverwaltung:** Die Authentifizierung erfolgt je Gerät über den
-  Schlüssel, nicht je Benutzer über Kennwort, RADIUS oder LDAP. Eine
-  Mehrfaktor-Authentifizierung ist nicht vorgesehen.
+- **Keine Benutzerverwaltung:** Die Authentifizierung erfolgt je Gerät über das
+  Key Pair, nicht je Benutzer über Kennwort, RADIUS oder LDAP. Eine
+  Multi-Factor Authentication (MFA) ist nicht vorgesehen.
 - **Keine dynamische Adressvergabe:** Die Tunnel-Adresse jedes Clients wird statisch in
   dessen Konfiguration und in der Konfiguration des Servers eingetragen. DHCP über den
   Tunnel gibt es nicht.
-- **Keine Verteilung der Konfiguration:** Schlüssel und Konfigurationsdateien müssen auf
+- **Keine Verteilung der Konfiguration:** Keys und Konfigurationsdateien müssen auf
   einem eigenen, sicheren Weg zu den Clients gelangen.
 
 Für größere Umgebungen ergänzen Produkte auf Basis von WireGuard diese Funktionen um eine
@@ -130,7 +130,7 @@ naheliegende Lösung mit Bordmitteln.
 |  | PPTP | SSTP | IPSec | WireGuard |
 |---|---|---|---|---|
 | Transport | TCP 1723 + GRE | TCP 443 | UDP 500/4500 + ESP | UDP, Port frei wählbar |
-| Authentifizierung | Benutzername, Kennwort | Benutzer + Zertifikat | Zertifikat oder Pre-Shared Key | Schlüsselpaar je Gerät |
+| Authentifizierung | Benutzername, Kennwort | Benutzer + Zertifikat | Zertifikat oder Pre-Shared Key | Key Pair je Gerät |
 | Verfahren aushandelbar | ja | ja | ja | nein |
 | Windows-Bordmittel | ja | ja | ja | nein (eigene Anwendung) |
 | Sicherheit | unsicher | sicher | sicher | sicher |
@@ -160,7 +160,7 @@ eigene Router-VM dient als Server für die Client-VM der Übungspartnerin bzw. d
 3. Richten Sie den WireGuard-Server ein
 4. Richten Sie den WireGuard-Client ein
 5. Konfigurieren Sie die Firewall
-6. Aktivieren Sie die Weiterleitung ins host-only LAN
+6. Aktivieren Sie IP-Forwarding ins host-only LAN
 7. Testen Sie die Verbindung
 8. Interpretieren Sie die Ergebnisse
 
@@ -220,33 +220,33 @@ das von Ihrem Trainer bereitgestellte Paket. Installieren Sie WireGuard sowohl a
 Router-VM als auch auf der Client-VM. Die Installation erfordert Administratorrechte.
 
 Nach der Installation startet die Anwendung und erscheint als Symbol im
-Infobereich der Taskleiste. Das Kommandozeilenwerkzeug `wg.exe` liegt im
+Infobereich der Taskleiste. Das Command-Line-Tool `wg.exe` liegt im
 Installationsverzeichnis `C:\Program Files\WireGuard`.
 
 ### 3. Richten Sie den WireGuard-Server ein
 
 Die folgenden Schritte erfolgen auf der **Router-VM**.
 
-#### Schlüsselpaar erzeugen
+#### Key Pair erzeugen
 
 Öffnen Sie WireGuard und wählen Sie neben der Schaltfläche „Tunnel hinzufügen“ den
 Eintrag „Einen leeren Tunnel hinzufügen…“. Der Dialog „Einen neuen Tunnel erstellen“
-enthält bereits einen Abschnitt `[Interface]` mit einem neu erzeugten privaten Schlüssel.
-Der zugehörige öffentliche Schlüssel wird oberhalb der Konfiguration unter „Öffentlicher
+enthält bereits einen Abschnitt `[Interface]` mit einem neu erzeugten Private Key.
+Der zugehörige Public Key wird oberhalb der Konfiguration unter „Öffentlicher
 Schlüssel“ angezeigt.
 
 Geben Sie dem Tunnel den Namen `wg-server`. Unter diesem Namen legt Windows den
 Netzwerkadapter des Tunnels an.
 
-Übermitteln Sie den öffentlichen Schlüssel der Router-VM an Ihre Übungspartnerin bzw.
-Ihren Übungspartner. Ein öffentlicher Schlüssel kann über einen beliebigen Weg
-weitergegeben werden, etwa per Chat oder als Textdatei auf einer Freigabe. Der private
-Schlüssel wird nicht weitergegeben.
+Übermitteln Sie den Public Key der Router-VM an Ihre Übungspartnerin bzw.
+Ihren Übungspartner. Ein Public Key kann über einen beliebigen Weg
+weitergegeben werden, etwa per Chat oder als Textdatei auf einer Freigabe. Der Private
+Key wird nicht weitergegeben.
 
 #### Konfiguration eintragen
 
 Ergänzen Sie die Konfiguration. Die Zeile `PrivateKey` bleibt unverändert; den
-öffentlichen Schlüssel der Partner-Client-VM erhalten Sie in der 4. Aufgabe von Ihrer
+Public Key der Partner-Client-VM erhalten Sie in der 4. Aufgabe von Ihrer
 Übungspartnerin bzw. Ihrem Übungspartner.
 
 ```ini
@@ -256,7 +256,7 @@ Address = 10.113.0.1/24
 ListenPort = 51820
 
 [Peer]
-PublicKey = <öffentlicher Schlüssel der Client-VM B>
+PublicKey = <Public Key der Client-VM B>
 AllowedIPs = 10.113.0.2/32
 ```
 
@@ -264,11 +264,11 @@ AllowedIPs = 10.113.0.2/32
 |---|---|
 | `Address` | Tunnel-Adresse der Router-VM mit Maske des Tunnel-Netzes |
 | `ListenPort` | UDP-Port, auf dem die Router-VM eingehende Verbindungen annimmt |
-| `PublicKey` | öffentlicher Schlüssel des Peers, der sich verbinden darf |
+| `PublicKey` | Public Key des Peers, der sich verbinden darf |
 | `AllowedIPs` | ausschließlich die Tunnel-Adresse dieses Peers |
 
 Ein Eintrag `Endpoint` fehlt auf dem Server absichtlich: Die Router-VM baut keine
-Verbindung auf, sondern übernimmt die Absenderadresse des ersten gültigen Pakets der
+Verbindung auf, sondern übernimmt die Source-Adresse des ersten gültigen Pakets der
 Client-VM.
 
 Speichern Sie die Konfiguration und aktivieren Sie den Tunnel mit „Aktivieren“. Der
@@ -283,7 +283,7 @@ Werte der Client-VM B, die sich mit der Router-VM A verbindet.
 
 Legen Sie wie in der 3. Aufgabe einen leeren Tunnel an und geben Sie ihm den Namen
 `wg-zu-A` (bzw. den Buchstaben des Partner-Arbeitsplatzes). Übermitteln Sie den
-angezeigten öffentlichen Schlüssel an Ihre Übungspartnerin bzw. Ihren Übungspartner, die
+angezeigten Public Key an Ihre Übungspartnerin bzw. Ihren Übungspartner, die
 bzw. der ihn auf der eigenen Router-VM unter `[Peer]` einträgt.
 
 ```ini
@@ -292,7 +292,7 @@ PrivateKey = <automatisch erzeugt>
 Address = 10.113.0.2/24
 
 [Peer]
-PublicKey = <öffentlicher Schlüssel der Router-VM A>
+PublicKey = <Public Key der Router-VM A>
 AllowedIPs = 10.113.0.0/24, 192.168.113.0/24
 Endpoint = 172.16.5.113:51820
 PersistentKeepalive = 25
@@ -303,7 +303,7 @@ PersistentKeepalive = 25
 | `Address` | Tunnel-Adresse der Client-VM, aus dem Tunnel-Netz des Servers |
 | `AllowedIPs` | Tunnel-Netz und host-only LAN des Partner-Arbeitsplatzes: Diese Netze werden über den Tunnel erreicht |
 | `Endpoint` | externe IP-Adresse und Port der Partner-Router-VM im Kursnetzwerk |
-| `PersistentKeepalive` | Leeres Paket alle 25 Sekunden, hält den NAT-Eintrag der eigenen Router-VM aufrecht |
+| `PersistentKeepalive` | Keepalive-Paket alle 25 Sekunden, hält den NAT-Eintrag der eigenen Router-VM aufrecht |
 
 Speichern Sie die Konfiguration, aktivieren Sie den Tunnel aber erst nach der 5. Aufgabe.
 
@@ -336,8 +336,8 @@ Get-NetConnectionProfile
 
 Der Adapter `wg-server` erscheint als „Nicht identifiziertes Netzwerk“ im Profil
 „Öffentliches Netzwerk“ (`Public`). In diesem Profil sind eingehende
-ICMP-Echo-Anforderungen gesperrt, ein Ping auf die Tunnel-Adresse der Router-VM bleibt
-daher unbeantwortet. Die folgende Regel erlaubt ICMP-Echo-Anforderungen aus dem eigenen
+ICMP Echo Requests gesperrt, ein Ping auf die Tunnel-Adresse der Router-VM bleibt
+daher unbeantwortet. Die folgende Regel erlaubt ICMP Echo Requests aus dem eigenen
 Tunnel-Netz, unabhängig vom Profil:
 
 ```powershell
@@ -349,7 +349,7 @@ New-NetFirewallRule -DisplayName "ICMPv4 Echo aus WireGuard-Netz" `
 #### Client-VM: ICMP aus dem Tunnel-Netz
 
 Die eigene Client-VM ist das Ziel, auf das die Partner-Client-VM über den Tunnel
-zugreift. Deren Pakete treffen mit einer Absenderadresse aus dem Tunnel-Netz ein, also
+zugreift. Deren Pakete treffen mit einer Source-Adresse aus dem Tunnel-Netz ein, also
 aus einem fremden Netz. Auch hier ist eine Regel erforderlich:
 
 ```powershell
@@ -360,11 +360,11 @@ New-NetFirewallRule -DisplayName "ICMPv4 Echo aus WireGuard-Netz" `
 
 Aktivieren Sie anschließend auf der Client-VM den Tunnel aus der 4. Aufgabe.
 
-### 6. Aktivieren Sie die Weiterleitung ins host-only LAN
+### 6. Aktivieren Sie IP-Forwarding ins host-only LAN
 
 Damit die Partner-Client-VM nicht nur die Router-VM, sondern auch das host-only LAN
 dahinter erreicht, muss die Router-VM Pakete vom Adapter `wg-server` an den Adapter „LAN“
-weiterleiten. Prüfen Sie auf der **Router-VM** den Zustand:
+weiterleiten (IP-Forwarding). Prüfen Sie auf der **Router-VM** den Zustand:
 
 ```powershell
 Get-NetIPInterface -AddressFamily IPv4 |
@@ -373,7 +373,7 @@ Get-NetIPInterface -AddressFamily IPv4 |
 
 Der Adapter `wg-server` wird erst beim Aktivieren des Tunnels angelegt, nachdem Routing
 und RAS gestartet wurde. Steht `Forwarding` bei `wg-server` oder `LAN` auf `Disabled`,
-aktivieren Sie die Weiterleitung für beide Adapter:
+aktivieren Sie IP-Forwarding für beide Adapter:
 
 ```powershell
 Set-NetIPInterface -InterfaceAlias "wg-server","LAN" `
@@ -387,7 +387,7 @@ Eine Rückroute ist nicht erforderlich: Die Client-VM im host-only LAN sendet ih
 Antworten an Adressen aus dem Tunnel-Netz an ihr Standardgateway, die Router-VM. Die
 Router-VM kennt das Tunnel-Netz über den Adapter `wg-server` und stellt die Antwort durch
 den Tunnel zu. Die Pakete erreichen die Client-VM mit ihrer ursprünglichen
-Absenderadresse aus dem Tunnel-Netz; es findet keine Adressübersetzung statt, da NAT nur
+Source-Adresse aus dem Tunnel-Netz; es findet kein Source NAT statt, da NAT nur
 auf der Schnittstelle „WIFI“ aktiv ist.
 
 ### 7. Testen Sie die Verbindung
@@ -399,9 +399,9 @@ fehl, liegt die Ursache in dem Abschnitt, der hinzugekommen ist.
 | Test | Befehl (Beispiel Client-VM B) | Prüft |
 |---|---|---|
 | 1 | `ping 172.16.5.113` | externe IP-Adresse der Partner-Router-VM, erreichbar über die eigene NAT |
-| 2 | `ping 10.113.0.1` | Tunnel, Schlüssel und Firewall-Regeln der Partner-Router-VM |
+| 2 | `ping 10.113.0.1` | Tunnel, Keys und Firewall-Regeln der Partner-Router-VM |
 | 3 | `ping 192.168.113.254` | interne IP-Adresse der Partner-Router-VM, Route über den Tunnel |
-| 4 | `ping 192.168.113.10` | interne IP-Adresse der Partner-Client-VM, Weiterleitung der Partner-Router-VM |
+| 4 | `ping 192.168.113.10` | interne IP-Adresse der Partner-Client-VM, IP-Forwarding der Partner-Router-VM |
 | 5 | `tracert -d 192.168.113.10` | Weg der Pakete |
 
 Die Ausgabe von `tracert -d` zeigt zwei Stationen: zuerst die Tunnel-Adresse der
@@ -409,7 +409,7 @@ Partner-Router-VM (10.113.0.1), danach das Ziel. Die eigene Router-VM und das
 Kursnetzwerk erscheinen nicht, da sie nur die verschlüsselten UDP-Pakete transportieren.
 
 Den Zustand des Tunnels zeigt auf beiden Seiten die WireGuard-Anwendung oder, in einer
-PowerShell mit Administratorrechten, das Kommandozeilenwerkzeug:
+PowerShell mit Administratorrechten, das Command-Line-Tool:
 
 ```powershell
 & "C:\Program Files\WireGuard\wg.exe" show
@@ -419,8 +419,8 @@ PowerShell mit Administratorrechten, das Kommandozeilenwerkzeug:
 
 | Symptom | Mögliche Ursache |
 |---|---|
-| „Letzter Schlüsseltausch“ bleibt leer | Firewall-Regel für UDP 51820 fehlt; `Endpoint` falsch; öffentliche Schlüssel vertauscht oder unvollständig kopiert; statische Paketfilter von Routing und RAS auf der Schnittstelle „WIFI“ |
-| Schlüsseltausch erfolgt, Test 2 schlägt fehl | ICMP-Regel auf der Router-VM fehlt; `AllowedIPs` auf dem Server enthält nicht die Tunnel-Adresse der Client-VM |
+| „Letzter Schlüsseltausch“ bleibt leer | Firewall-Regel für UDP 51820 fehlt; `Endpoint` falsch; Public Keys vertauscht oder unvollständig kopiert; statische Paketfilter von Routing und RAS auf der Schnittstelle „WIFI“ |
+| Handshake erfolgt, Test 2 schlägt fehl | ICMP-Regel auf der Router-VM fehlt; `AllowedIPs` auf dem Server enthält nicht die Tunnel-Adresse der Client-VM |
 | Test 2 gelingt, Test 3 schlägt fehl | host-only LAN des Partner-Arbeitsplatzes fehlt in `AllowedIPs` der Client-VM |
 | Test 3 gelingt, Test 4 schlägt fehl | `Forwarding` auf der Partner-Router-VM deaktiviert; ICMP-Regel auf der Partner-Client-VM fehlt |
 
@@ -444,7 +444,7 @@ und wiederholen Sie die Tests 3 und 4. Welche Funktion von `AllowedIPs` zeigt da
 Ergebnis?
 
 Ersetzen Sie auf der Router-VM testweise den Eintrag `AllowedIPs` des Peers durch
-`10.113.0.99/32`. Der Schlüsseltausch findet weiterhin statt, Test 2 schlägt aber fehl.
+`10.113.0.99/32`. Der Handshake findet weiterhin statt, Test 2 schlägt aber fehl.
 Welche Funktion von `AllowedIPs` zeigt dieses Ergebnis? Stellen Sie anschließend beide
 Konfigurationen wieder her.
 
@@ -464,7 +464,7 @@ Konfigurationen wieder her.
 SSTP eignet sich mit Benutzerkonten aus dem Active Directory für die Einwahl einzelner
 Clients, IPSec ist der Standard für Standortverbindungen zwischen Firewalls und Routern
 unterschiedlicher Hersteller. WireGuard deckt alle drei Varianten ab, benötigt unter
-Windows aber eine eigene Anwendung und verwaltet Zugänge je Gerät über Schlüssel statt
+Windows aber eine eigene Anwendung und verwaltet Zugänge je Gerät über Keys statt
 je Benutzer.
 
 ---
@@ -481,7 +481,7 @@ an)?
 - ☐ WireGuard verwendet TCP-Port 1723.
 - ☐ WireGuard überträgt Daten ausschließlich über UDP.
 - ☐ WireGuard setzt eine PKI mit Zertifizierungsstelle voraus.
-- ☐ Jeder Peer besitzt ein Schlüsselpaar aus privatem und öffentlichem Schlüssel.
+- ☐ Jeder Peer besitzt ein Key Pair aus Private Key und Public Key.
 - ☐ Client und Server handeln das Verschlüsselungsverfahren beim Verbindungsaufbau aus.
 - ☐ WireGuard kann mit Routing und RAS unter Windows Server eingerichtet werden.
 - ☐ WireGuard weist Clients ihre Tunnel-Adresse per DHCP zu.
