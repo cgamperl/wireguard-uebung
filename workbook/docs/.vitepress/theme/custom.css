@@ -1,0 +1,50 @@
+/* Green brand colour (links, buttons, active sidebar entries). */
+:root {
+  --vp-c-brand-1: #2d8800;
+  --vp-c-brand-2: #297a00;
+  --vp-c-brand-3: #2d8800;
+  --vp-c-brand-soft: rgba(45, 136, 0, 0.14);
+}
+
+.dark {
+  --vp-c-brand-1: #5cc229;
+  --vp-c-brand-2: #4cae1c;
+  --vp-c-brand-3: #2d8800;
+  --vp-c-brand-soft: rgba(92, 194, 41, 0.16);
+}
+
+/* Printing (fallback PDF when the site cannot be reached): wrap long lines
+   instead of cutting them off, and hide navigation. */
+@media print {
+  .VPNav,
+  .VPLocalNav,
+  .VPSidebar,
+  .VPDocAside,
+  .VPDocFooter,
+  .VPFooter,
+  .vp-code-group .tabs,
+  button.copy {
+    display: none !important;
+  }
+
+  .VPContent,
+  .VPDoc,
+  .VPDoc .container,
+  .VPDoc .content,
+  .VPDoc .content-container {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+
+  div[class*='language-'] pre,
+  div[class*='language-'] code {
+    white-space: pre-wrap !important;
+    word-break: break-word;
+    overflow: visible !important;
+  }
+
+  h3 {
+    break-after: avoid;
+  }
+}
