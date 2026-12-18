@@ -26,7 +26,7 @@ an)?
 
 - ☐ WireGuard verwendet TCP-Port 1723.
 - ☐ WireGuard überträgt Daten ausschließlich über UDP.
-- ☐ WireGuard setzt eine PKI mit Zertifizierungsstelle voraus.
+- ☐ WireGuard setzt eine PKI mit Certificate Authority (CA) voraus.
 - ☐ Jeder Peer besitzt ein Key Pair aus Private Key und Public Key.
 - ☐ Client und Server handeln das Verschlüsselungsverfahren beim Verbindungsaufbau aus.
 - ☐ WireGuard kann mit Routing und RAS unter Windows Server eingerichtet werden.
