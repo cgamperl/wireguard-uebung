@@ -73,6 +73,70 @@ werden sollen. Der Eintrag `0.0.0.0/0` leitet den gesamten IPv4-Verkehr durch de
 „Blockiere Verkehr außerhalb des Tunnels (Not-Aus)“ an. Einzelne Netze ergeben einen
 *Split Tunnel*.
 
+### Beispiel: Server mit mehreren Peers
+
+Ein Server bedient beliebig viele Peers über eine einzige Schnittstelle. Alle Peers
+teilen sich Private Key, Tunnel-Adresse und `ListenPort` des Servers; jeder Peer erhält
+einen eigenen Abschnitt `[Peer]`. Das folgende Beispiel zeigt eine Router-VM mit der
+IP-Adresse 172.20.1.200 als Server für drei Clients mit den Adressen 172.20.1.201 bis
+172.20.1.203. Tunnel-Netz und Tunnel-Adressen folgen der Oktett-Regel der Übungen.
+
+```ini
+[Interface]
+PrivateKey = <Private Key des Servers>
+Address = 10.200.0.1/24
+ListenPort = 51820
+
+[Peer]
+# Client 172.20.1.201
+PublicKey = <Public Key Client 201>
+AllowedIPs = 10.200.0.201/32
+
+[Peer]
+# Client 172.20.1.202
+PublicKey = <Public Key Client 202>
+AllowedIPs = 10.200.0.202/32
+
+[Peer]
+# Client 172.20.1.203
+PublicKey = <Public Key Client 203>
+AllowedIPs = 10.200.0.203/32
+```
+
+Die Konfiguration jedes Clients enthält genau einen Abschnitt `[Peer]` für den Server und
+unterscheidet sich nur in der Zeile `Address`, hier für den Client 172.20.1.202:
+
+```ini
+[Interface]
+PrivateKey = <Private Key des Clients>
+Address = 10.200.0.202/24
+
+[Peer]
+PublicKey = <Public Key des Servers>
+AllowedIPs = 10.200.0.0/24, 192.168.200.0/24
+Endpoint = 172.20.1.200:51820
+PersistentKeepalive = 25
+```
+
+- **Zuordnung eingehend:** Ein Handshake wird dem Peer zugeordnet, dessen Public Key
+  passt. Source-Adresse und Source-Port des Clients spielen dafür keine Rolle; der
+  Server benötigt daher keinen Eintrag `Endpoint`.
+- **Zuordnung ausgehend:** Ein Paket an 10.200.0.202 sendet der Server verschlüsselt an
+  den Client 172.20.1.202, weil diese Adresse in dessen `AllowedIPs` liegt. Bei mehreren
+  passenden Einträgen gilt der spezifischste.
+- **Keine Überschneidung:** Die `AllowedIPs` verschiedener Peers dürfen sich nicht
+  überschneiden. Tragen zwei Peers denselben Bereich ein, gilt er nur für den zuletzt
+  eingelesenen Peer; der andere Peer verliert ihn ohne Fehlermeldung.
+- **Verkehr zwischen Clients:** Enthalten die `AllowedIPs` der Clients das gesamte
+  Tunnel-Netz 10.200.0.0/24, erreichen sich die Clients gegenseitig über den Server
+  (Hub-and-Spoke). Voraussetzung ist IP-Forwarding auf dem Tunnel-Adapter des Servers.
+  Sollen die Clients nur den Server und dessen LAN erreichen, lautet der Eintrag auf den
+  Clients `AllowedIPs = 10.200.0.1/32, 192.168.200.0/24`.
+- **Änderungen:** Ein neuer Peer wird auf dem Server als weiterer Abschnitt `[Peer]`
+  ergänzt; die Firewall-Regel für den `ListenPort` gilt für alle Peers. Beim Speichern
+  startet die Anwendung den Tunnel neu, bestehende Verbindungen bauen sich mit einem
+  neuen Handshake wieder auf.
+
 ## Verhalten im Netzwerk
 
 - WireGuard beantwortet keine Pakete, die nicht von einem bekannten Peer stammen. Ein
