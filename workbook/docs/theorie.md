@@ -55,6 +55,31 @@ wird.
 Optional kann zusätzlich ein *Pre-Shared Key* je Peer-Paar konfiguriert werden. Er
 ergänzt die Verschlüsselung um eine symmetrische Komponente.
 
+### Session Keys und Perfect Forward Secrecy
+
+Das Key Pair aus der Konfiguration (*Static Key*) dient ausschließlich der
+Authentifizierung. Die Nutzdaten werden mit *Session Keys* verschlüsselt, die bei jedem
+Handshake neu entstehen:
+
+- Bei jedem Handshake erzeugen beide Peers zusätzlich ein neues, kurzlebiges Key Pair
+  (*Ephemeral Key*). Aus Diffie-Hellman-Berechnungen über Static Keys und Ephemeral Keys
+  leiten beide Seiten die Session Keys ab. Der Private Key des Ephemeral Key Pair wird
+  unmittelbar danach verworfen.
+- Ein Handshake wird nach zwei Minuten erneuert, sofern Daten übertragen werden. Ein
+  Session Key wird nach spätestens drei Minuten nicht mehr akzeptiert und aus dem Speicher
+  gelöscht. In der WireGuard-Anwendung ist „Letzter Schlüsseltausch“ bei laufendem
+  Datenverkehr daher nie älter als etwa zwei Minuten.
+- Bleibt die Antwort auf einen Handshake aus, wiederholt WireGuard ihn alle fünf Sekunden,
+  jeweils mit einem neuen Ephemeral Key. Wiederholte Einträge „Sending handshake
+  initiation“ im Protokoll zeigen daher, dass die Gegenstelle den Handshake nicht
+  beantwortet: Das Paket erreicht sie nicht (Firewall, `Endpoint`), oder sie verwirft es,
+  weil der Public Key des Absenders nicht als Peer eingetragen ist.
+
+Daraus folgt *Perfect Forward Secrecy*: Wird der Private Key eines Peers nachträglich
+bekannt, lässt sich zuvor aufgezeichneter Datenverkehr dennoch nicht entschlüsseln, da
+die dafür nötigen Ephemeral Keys nicht mehr existieren. Ein kompromittierter Session Key
+betrifft höchstens wenige Minuten Datenverkehr.
+
 ## Cryptokey Routing
 
 Für jeden Peer wird eine Liste erlaubter IP-Adressbereiche konfiguriert (`AllowedIPs`).
