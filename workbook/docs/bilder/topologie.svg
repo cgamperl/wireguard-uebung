@@ -13,26 +13,26 @@
   <!-- Tunnel -->
   <path d="M855,150 C855,40 345,40 345,140" fill="none" stroke="#2d8800" stroke-width="3" stroke-dasharray="9,6" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
   <rect x="380" y="38" width="200" height="40" rx="4" fill="#ffffff"/>
-  <text x="480" y="54" text-anchor="middle" font-weight="bold" fill="#2d8800">WireGuard-Tunnel 10.113.0.0/24</text>
-  <text x="480" y="70" text-anchor="middle" fill="#2d8800">UDP 51820 zu 172.20.1.113</text>
+  <text x="480" y="54" text-anchor="middle" font-weight="bold" fill="#2d8800">WireGuard-Tunnel 10.X.0.0/24</text>
+  <text x="480" y="70" text-anchor="middle" fill="#2d8800">UDP 51820 zu 172.20.1.X</text>
 
   <!-- LAN A -->
   <line x1="190" y1="190" x2="260" y2="190" stroke="#555" stroke-width="2"/>
   <text x="225" y="182" text-anchor="middle" fill="#555" font-size="11">host-only LAN A</text>
-  <text x="225" y="208" text-anchor="middle" fill="#555" font-size="11">192.168.113.0/24</text>
+  <text x="225" y="208" text-anchor="middle" fill="#555" font-size="11">192.168.X.0/24</text>
 
   <!-- Client VM A -->
   <rect x="20" y="150" width="170" height="80" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.5"/>
   <text x="105" y="175" text-anchor="middle" font-weight="bold">Client-VM A</text>
-  <text x="105" y="195" text-anchor="middle">LAN: 192.168.113.10</text>
+  <text x="105" y="195" text-anchor="middle">LAN: 192.168.X.10</text>
   <text x="105" y="213" text-anchor="middle" font-size="11">Ziel des Zugriffs</text>
 
   <!-- Router VM A -->
   <rect x="260" y="140" width="170" height="110" rx="6" fill="#fff3e0" stroke="#ef6c00" stroke-width="1.5"/>
   <text x="345" y="163" text-anchor="middle" font-weight="bold">Router-VM A</text>
-  <text x="345" y="183" text-anchor="middle">LAN: 192.168.113.254</text>
-  <text x="345" y="201" text-anchor="middle">WIFI: 172.20.1.113</text>
-  <text x="345" y="219" text-anchor="middle" fill="#2d8800">wg-server: 10.113.0.1</text>
+  <text x="345" y="183" text-anchor="middle">LAN: 192.168.X.254</text>
+  <text x="345" y="201" text-anchor="middle">WIFI: 172.20.1.X</text>
+  <text x="345" y="219" text-anchor="middle" fill="#2d8800">wg-server: 10.X.0.1</text>
   <text x="345" y="237" text-anchor="middle" font-size="11">RRAS-NAT, Forwarding</text>
 
   <!-- Course network -->
@@ -45,19 +45,19 @@
   <!-- Router VM B -->
   <rect x="530" y="150" width="170" height="90" rx="6" fill="#fff3e0" stroke="#ef6c00" stroke-width="1.5"/>
   <text x="615" y="173" text-anchor="middle" font-weight="bold">Router-VM B</text>
-  <text x="615" y="193" text-anchor="middle">WIFI: 172.20.1.114</text>
-  <text x="615" y="211" text-anchor="middle">LAN: 192.168.114.254</text>
+  <text x="615" y="193" text-anchor="middle">WIFI: 172.20.1.Y</text>
+  <text x="615" y="211" text-anchor="middle">LAN: 192.168.Y.254</text>
   <text x="615" y="229" text-anchor="middle" font-size="11">RRAS-NAT</text>
 
   <!-- LAN B -->
   <line x1="700" y1="200" x2="770" y2="200" stroke="#555" stroke-width="2"/>
   <text x="735" y="192" text-anchor="middle" fill="#555" font-size="11">host-only LAN B</text>
-  <text x="735" y="218" text-anchor="middle" fill="#555" font-size="11">192.168.114.0/24</text>
+  <text x="735" y="218" text-anchor="middle" fill="#555" font-size="11">192.168.Y.0/24</text>
 
   <!-- Client VM B -->
   <rect x="770" y="150" width="170" height="100" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.5"/>
   <text x="855" y="173" text-anchor="middle" font-weight="bold">Client-VM B</text>
-  <text x="855" y="193" text-anchor="middle">LAN: 192.168.114.10</text>
-  <text x="855" y="211" text-anchor="middle" fill="#2d8800">wg-zu-A: 10.113.0.2</text>
-  <text x="855" y="229" text-anchor="middle" font-size="11">Gateway: 192.168.114.254</text>
+  <text x="855" y="193" text-anchor="middle">LAN: 192.168.Y.10</text>
+  <text x="855" y="211" text-anchor="middle" fill="#2d8800">wg-zu-A: 10.X.0.2</text>
+  <text x="855" y="229" text-anchor="middle" font-size="11">Gateway: 192.168.Y.254</text>
 </svg>

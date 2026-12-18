@@ -48,7 +48,7 @@ Client-VM A zu. Die Gegenrichtung (Client-VM A zu Router-VM B) wird mit vertausc
 Werten auf dieselbe Weise eingerichtet.
 
 Die Tunnel-Pakete der Client-VM B laufen als gewöhnliche UDP-Pakete über die NAT der
-Router-VM B in das Kursnetzwerk und von dort an die externe IP-Adresse 172.20.1.113 der
+Router-VM B in das Kursnetzwerk und von dort an die externe IP-Adresse 172.20.1.X der
 Router-VM A.
 
 ### Adressen festlegen
@@ -57,19 +57,21 @@ Das Tunnel-Netz Ihres WireGuard-Servers wird nach derselben Regel gebildet wie I
 host-only LAN: Das letzte Oktett der IP-Adresse Ihrer Router-VM im Kursnetzwerk bestimmt
 das Subnetz. Bei der IP-Adresse 172.20.1.**113** lautet das Tunnel-Netz 10.**113**.0.0/24.
 
-Alle Beispiele dieser Übung verwenden die Werte aus der Netzwerkskizze. Tragen Sie
-gemeinsam mit Ihrer Übungspartnerin bzw. Ihrem Übungspartner die tatsächlichen Werte
-beider Arbeitsplätze ein:
+In dieser Übung steht **X** für das letzte Oktett der Router-VM von Arbeitsplatz A und
+**Y** für das letzte Oktett der Router-VM von Arbeitsplatz B. Setzen Sie in allen
+Adressen, Konfigurationen und Befehlen die Werte Ihrer Arbeitsplätze ein. Tragen Sie
+dazu gemeinsam mit Ihrer Übungspartnerin bzw. Ihrem Übungspartner die tatsächlichen
+Werte beider Arbeitsplätze ein:
 
-| Wert | Beispiel Arbeitsplatz A | Beispiel Arbeitsplatz B | Arbeitsplatz A | Arbeitsplatz B |
+| Wert | Schema Arbeitsplatz A | Schema Arbeitsplatz B | Arbeitsplatz A | Arbeitsplatz B |
 |---|---|---|---|---|
-| Router-VM, Adapter „WIFI“ (externe IP-Adresse) | 172.20.1.113 | 172.20.1.114 | | |
-| Router-VM, Adapter „LAN“ (interne IP-Adresse) | 192.168.113.254 | 192.168.114.254 | | |
-| Client-VM | 192.168.113.10 | 192.168.114.10 | | |
-| host-only LAN | 192.168.113.0/24 | 192.168.114.0/24 | | |
-| Tunnel-Netz des eigenen Servers | 10.113.0.0/24 | 10.114.0.0/24 | | |
-| Tunnel-Adresse des eigenen Servers | 10.113.0.1 | 10.114.0.1 | | |
-| Tunnel-Adresse der Partner-Client-VM | 10.113.0.2 | 10.114.0.2 | | |
+| Router-VM, Adapter „WIFI“ (externe IP-Adresse) | 172.20.1.X | 172.20.1.Y | | |
+| Router-VM, Adapter „LAN“ (interne IP-Adresse) | 192.168.X.254 | 192.168.Y.254 | | |
+| Client-VM | 192.168.X.10 | 192.168.Y.10 | | |
+| host-only LAN | 192.168.X.0/24 | 192.168.Y.0/24 | | |
+| Tunnel-Netz des eigenen Servers | 10.X.0.0/24 | 10.Y.0.0/24 | | |
+| Tunnel-Adresse des eigenen Servers | 10.X.0.1 | 10.Y.0.1 | | |
+| Tunnel-Adresse der Partner-Client-VM | 10.X.0.2 | 10.Y.0.2 | | |
 
 ## 2. Installieren Sie WireGuard
 
@@ -110,12 +112,12 @@ Public Key der Partner-Client-VM erhalten Sie in der 4. Aufgabe von Ihrer
 ```ini
 [Interface]
 PrivateKey = <automatisch erzeugt>
-Address = 10.113.0.1/24
+Address = 10.X.0.1/24
 ListenPort = 51820
 
 [Peer]
 PublicKey = <Public Key der Client-VM B>
-AllowedIPs = 10.113.0.2/32
+AllowedIPs = 10.X.0.2/32
 ```
 
 | Eintrag | Bedeutung |
@@ -147,12 +149,12 @@ bzw. der ihn auf der eigenen Router-VM unter `[Peer]` einträgt.
 ```ini
 [Interface]
 PrivateKey = <automatisch erzeugt>
-Address = 10.113.0.2/24
+Address = 10.X.0.2/24
 
 [Peer]
 PublicKey = <Public Key der Router-VM A>
-AllowedIPs = 10.113.0.0/24, 192.168.113.0/24
-Endpoint = 172.20.1.113:51820
+AllowedIPs = 10.X.0.0/24, 192.168.X.0/24
+Endpoint = 172.20.1.X:51820
 PersistentKeepalive = 25
 ```
 
@@ -215,7 +217,7 @@ einmal; aktivieren Sie alle Einträge. Kontrollieren Sie anschließend in den
 Eigenschaften jedes Eintrags die Registerkarte „Bereich“: Ist unter „Remote-IP-Adresse“
 nur „Lokales Subnetz“ eingetragen, beantwortet die Client-VM keine Pings aus dem
 Tunnel-Netz. Fügen Sie in diesem Fall über „Hinzufügen…“ das Tunnel-Netz des eigenen
-Servers hinzu, im Beispiel 10.113.0.0/24.
+Servers hinzu, auf Arbeitsplatz A also 10.X.0.0/24.
 
 Aktivieren Sie anschließend auf der Client-VM den Tunnel aus der 4. Aufgabe.
 
@@ -249,16 +251,16 @@ Führen Sie die Tests auf der **Client-VM** in der angegebenen Reihenfolge in ei
 CMD-Shell aus. Jeder Test prüft einen weiteren Abschnitt des Weges; schlägt ein Test
 fehl, liegt die Ursache in dem Abschnitt, der hinzugekommen ist.
 
-| Test | Befehl (Beispiel Client-VM B) | Prüft |
+| Test | Befehl auf Client-VM B | Prüft |
 |---|---|---|
-| 1 | `ping 172.20.1.113` | externe IP-Adresse der Partner-Router-VM, erreichbar über die eigene NAT |
-| 2 | `ping 10.113.0.1` | Tunnel, Keys und Firewall-Regeln der Partner-Router-VM |
-| 3 | `ping 192.168.113.254` | interne IP-Adresse der Partner-Router-VM, Route über den Tunnel |
-| 4 | `ping 192.168.113.10` | interne IP-Adresse der Partner-Client-VM, IP-Forwarding der Partner-Router-VM |
-| 5 | `tracert -d 192.168.113.10` | Weg der Pakete |
+| 1 | `ping 172.20.1.X` | externe IP-Adresse der Partner-Router-VM, erreichbar über die eigene NAT |
+| 2 | `ping 10.X.0.1` | Tunnel, Keys und Firewall-Regeln der Partner-Router-VM |
+| 3 | `ping 192.168.X.254` | interne IP-Adresse der Partner-Router-VM, Route über den Tunnel |
+| 4 | `ping 192.168.X.10` | interne IP-Adresse der Partner-Client-VM, IP-Forwarding der Partner-Router-VM |
+| 5 | `tracert -d 192.168.X.10` | Weg der Pakete |
 
 Die Ausgabe von `tracert -d` zeigt zwei Stationen: zuerst die Tunnel-Adresse der
-Partner-Router-VM (10.113.0.1), danach das Ziel. Die eigene Router-VM und das
+Partner-Router-VM (10.X.0.1), danach das Ziel. Die eigene Router-VM und das
 Kursnetzwerk erscheinen nicht, da sie nur die verschlüsselten UDP-Pakete transportieren.
 
 Den Zustand des Tunnels zeigt auf beiden Seiten die WireGuard-Anwendung: Im Abschnitt
@@ -284,16 +286,16 @@ Zeigen Sie mittels `ipconfig /all` die bestehenden Adapter an. Was fällt Ihnen 
 auf Adapternamen, Subnetzmaske, Standardgateway und DHCP des Tunnel-Adapters auf?
 Vergleichen Sie das Ergebnis mit der VPN-Verbindung aus der „Übung: VPN“ mit PPTP.
 
-Führen Sie den Befehl `tracert -d 192.168.113.10` zusätzlich mit deaktiviertem Tunnel
+Führen Sie den Befehl `tracert -d 192.168.X.10` zusätzlich mit deaktiviertem Tunnel
 aus. Vergleichen Sie das Ergebnis mit dem `tracert` aus der „Übung: Routing und NAT“:
 Warum erreicht die Client-VM das host-only LAN des Partner-Arbeitsplatzes nur über den
 Tunnel?
 
-Ersetzen Sie auf der Client-VM testweise den Eintrag `AllowedIPs` durch `10.113.0.0/24`
+Ersetzen Sie auf der Client-VM testweise den Eintrag `AllowedIPs` durch `10.X.0.0/24`
 und wiederholen Sie die Tests 3 und 4. Welche Funktion von `AllowedIPs` zeigt das
 Ergebnis?
 
 Ersetzen Sie auf der Router-VM testweise den Eintrag `AllowedIPs` des Peers durch
-`10.113.0.99/32`. Der Handshake findet weiterhin statt, Test 2 schlägt aber fehl.
+`10.X.0.99/32`. Der Handshake findet weiterhin statt, Test 2 schlägt aber fehl.
 Welche Funktion von `AllowedIPs` zeigt dieses Ergebnis? Stellen Sie anschließend beide
 Konfigurationen wieder her.
