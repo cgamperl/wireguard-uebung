@@ -99,11 +99,66 @@ Teil des Protokolls:
   Tunnel gibt es nicht.
 - **Keine Verteilung der Konfiguration:** Keys und Konfigurationsdateien müssen auf
   einem eigenen, sicheren Weg zu den Clients gelangen.
+- **Kein Routing-Protokoll:** Die `AllowedIPs` sind statisch. Ein automatischer Wechsel
+  auf einen zweiten Server bei Ausfall ist nicht vorgesehen.
 
-Für größere Umgebungen ergänzen Produkte auf Basis von WireGuard diese Funktionen um eine
-zentrale Verwaltung mit Benutzeranmeldung. Für die Einwahl in ein Windows-Netzwerk mit
-Benutzerkonten aus dem Active Directory bleiben SSTP oder IPSec über RRAS die
-naheliegende Lösung mit Bordmitteln.
+## Skalierung
+
+WireGuard skaliert technisch gut, administrativ dagegen schlecht: Das Protokoll
+verarbeitet hohe Datenraten und viele Peers, die manuelle Pflege von Keys und
+Konfigurationen wird mit wachsender Zahl an Peers jedoch aufwendig.
+
+### Leistung
+
+- WireGuard ist im Kernel implementiert (Linux-Kernel, WireGuardNT unter Windows). Ver-
+  und Entschlüsselung werden auf alle CPU-Kerne verteilt.
+- ChaCha20-Poly1305 benötigt keine Hardwarebeschleunigung wie AES und erreicht daher
+  auch auf kleinen Routern und Mobilgeräten hohe Datenraten.
+- Der Code-Umfang ist mit rund 4.000 Zeilen im Linux-Kernel gering; er ist damit
+  wesentlich leichter zu prüfen als die Implementierungen von IPSec oder OpenVPN.
+
+### Anzahl der Peers
+
+- Eine Schnittstelle kann mehrere Tausend Peers verwalten. Eingehende Pakete ordnet
+  WireGuard über einen Index im Header direkt dem Peer zu, ausgehende Pakete über eine
+  Suche nach dem längsten passenden Präfix in den `AllowedIPs`.
+- Inaktive Peers erzeugen keinen Datenverkehr und belegen nur wenige Bytes Speicher.
+  Ohne `PersistentKeepalive` sendet ein Peer nur, wenn Nutzdaten anfallen.
+- Ein Handshake benötigt einen Round Trip und wird alle zwei Minuten erneuert. Bei hoher
+  Last schützt ein Cookie-Mechanismus den Server vor einer Überlastung durch gefälschte
+  Handshakes.
+
+### Topologie
+
+| | Hub-and-Spoke | Full Mesh |
+|---|---|---|
+| Aufbau | ein zentraler Server, alle Clients verbinden sich mit ihm | jeder Peer ist mit jedem anderen verbunden |
+| Abschnitte `[Peer]` bei n Teilnehmern | n auf dem Server, 1 je Client | n − 1 je Peer |
+| Anzahl der Tunnel | n | n · (n − 1) / 2 |
+| Beispiel 10 Teilnehmer | 10 Tunnel | 45 Tunnel |
+| Beispiel 50 Teilnehmer | 50 Tunnel | 1.225 Tunnel |
+| Nachteil | Server ist Single Point of Failure; Verkehr zwischen Clients läuft über den Server | Aufwand für Keys und Konfiguration wächst quadratisch |
+
+Die „Übung: VPN mit WireGuard“ verwendet Hub-and-Spoke mit je einem Client; in der
+„Übung: site to site mit WireGuard“ sind die beiden Router-VMs als kleinstes Full Mesh
+verbunden.
+
+### Verwaltung
+
+Die unter „Grenzen“ genannten Einschränkungen wachsen mit der Zahl der Peers: Jeder neue
+Peer muss bei allen Gegenstellen eingetragen werden, und das Sperren eines Zugangs
+erfordert eine Änderung auf allen Gegenstellen.
+
+Für größere Umgebungen trennen Produkte auf Basis von WireGuard die Verwaltung
+(*Control Plane*) vom verschlüsselten Datenverkehr (*Data Plane*). WireGuard übernimmt
+nur den Datenverkehr; ein zentraler Dienst verteilt die Public Keys und Konfigurationen
+automatisch, meldet Benutzer über einen Identity Provider mit Multi-Factor
+Authentication (MFA) an und vermittelt direkte Verbindungen zwischen Peers auch durch
+NAT-Router hindurch. Beispiele sind Tailscale, Headscale (Open Source), NetBird und
+Firezone.
+
+Für die Einwahl in ein Windows-Netzwerk mit Benutzerkonten aus dem Active Directory
+bleiben SSTP oder IPSec über RRAS die naheliegende Lösung mit Bordmitteln.
 
 ## Vergleich
 

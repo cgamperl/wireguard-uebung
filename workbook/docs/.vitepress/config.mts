@@ -43,6 +43,7 @@ export default defineConfig({
       { text: 'Start', link: '/' },
       page('WireGuard', 'theorie', 2),
       page('Übung: VPN mit WireGuard', 'uebung', 2),
+      page('Übung: site to site mit WireGuard', 'uebung-site-to-site', 2),
       page('Zusammenfassung und Lernzielkontrolle', 'abschluss', 2),
     ],
     outline: { level: [2, 3], label: 'Auf dieser Seite' },

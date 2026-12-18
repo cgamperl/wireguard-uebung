@@ -48,3 +48,15 @@ wird er gesetzt?
 
 Ein Laptop, auf dem ein WireGuard-Client eingerichtet ist, geht verloren.
 Welche Maßnahme sperrt den Zugang dieses Geräts?
+
+**Aufgabe 5**
+
+Zwei Standorte sind über site to site mit WireGuard verbunden. Warum ist auf den
+Arbeitsplätzen in den Standort-Netzen kein WireGuard erforderlich, und welche Einträge in
+den `AllowedIPs` der beiden Router legen fest, welche Netze sich erreichen?
+
+**Aufgabe 6**
+
+Sechs Standorte sollen jeweils direkt miteinander über WireGuard verbunden werden (Full
+Mesh). Wie viele Tunnel entstehen, und wie viele Abschnitte `[Peer]` enthält die
+Konfiguration jedes Routers?
