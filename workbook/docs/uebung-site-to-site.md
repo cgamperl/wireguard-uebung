@@ -88,7 +88,7 @@ ListenPort = 51820
 [Peer]
 # Partner-Client-VM aus der Übung: VPN mit WireGuard
 PublicKey = <Public Key der Client-VM B>
-AllowedIPs = 10.X.0.2/32
+AllowedIPs = 10.X.0.Y/32
 
 [Peer]
 # Partner-Router-VM
@@ -112,7 +112,7 @@ Ein `PersistentKeepalive` ist nicht erforderlich, da zwischen den Router-VMs kei
 NAT-Router liegt.
 
 Die `AllowedIPs` der beiden Peers dürfen sich nicht überschneiden. Die Tunnel-Adresse der
-Partner-Client-VM (10.X.0.2/32) und die Adressen der Partner-Router-VM liegen in
+Partner-Client-VM (10.X.0.Y/32) und die Adressen der Partner-Router-VM liegen in
 getrennten Bereichen.
 
 Speichern Sie die Konfiguration mit „Speichern“.

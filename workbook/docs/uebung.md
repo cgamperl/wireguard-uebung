@@ -67,6 +67,13 @@ Konfigurationen, Befehle und Netzwerkskizzen ein, auch beim Kopieren. Die Werte 
 erhalten, bis der Browser geschlossen wird. <span class="xy-hint">Ohne Eintrag sind X und Y in allen Adressen
 selbst durch die Werte Ihrer Arbeitsplätze zu ersetzen.</span>
 
+Die Tunnel-Adresse einer Client-VM wird nach derselben Regel gebildet: Das Netz stammt
+vom Server, das letzte Oktett von der Router-VM des eigenen Arbeitsplatzes. Die Client-VM
+von Arbeitsplatz B erhält im Tunnel-Netz der Router-VM A daher die Adresse 10.X.0.Y.
+Dadurch bleiben die Tunnel-Adressen eindeutig, auch wenn sich mehrere Client-VMs mit
+derselben Router-VM verbinden; jede Client-VM erhält dort einen eigenen Abschnitt
+`[Peer]`.
+
 | Wert | Arbeitsplatz A | Arbeitsplatz B |
 |---|---|---|
 | Router-VM, Adapter „WIFI“ (externe IP-Adresse) | 172.20.1.X | 172.20.1.Y |
@@ -75,7 +82,7 @@ selbst durch die Werte Ihrer Arbeitsplätze zu ersetzen.</span>
 | host-only LAN | 192.168.X.0/24 | 192.168.Y.0/24 |
 | Tunnel-Netz des eigenen Servers | 10.X.0.0/24 | 10.Y.0.0/24 |
 | Tunnel-Adresse des eigenen Servers | 10.X.0.1 | 10.Y.0.1 |
-| Tunnel-Adresse der Partner-Client-VM | 10.X.0.2 | 10.Y.0.2 |
+| Tunnel-Adresse der Partner-Client-VM | 10.X.0.Y | 10.Y.0.X |
 
 ## 2. Installieren Sie WireGuard
 
@@ -121,7 +128,7 @@ ListenPort = 51820
 
 [Peer]
 PublicKey = <Public Key der Client-VM B>
-AllowedIPs = 10.X.0.2/32
+AllowedIPs = 10.X.0.Y/32
 ```
 
 | Eintrag | Bedeutung |
@@ -153,7 +160,7 @@ bzw. der ihn auf der eigenen Router-VM unter `[Peer]` einträgt.
 ```ini
 [Interface]
 PrivateKey = <automatisch erzeugt>
-Address = 10.X.0.2/24
+Address = 10.X.0.Y/24
 
 [Peer]
 PublicKey = <Public Key der Router-VM A>
@@ -164,7 +171,7 @@ PersistentKeepalive = 25
 
 | Eintrag | Bedeutung |
 |---|---|
-| `Address` | Tunnel-Adresse der Client-VM, aus dem Tunnel-Netz des Servers |
+| `Address` | Tunnel-Adresse der Client-VM: Netz des Servers, letztes Oktett der eigenen Router-VM |
 | `AllowedIPs` | Tunnel-Netz und host-only LAN des Partner-Arbeitsplatzes: Diese Netze werden über den Tunnel erreicht |
 | `Endpoint` | externe IP-Adresse und Port der Partner-Router-VM im Kursnetzwerk |
 | `PersistentKeepalive` | Keepalive-Paket alle 25 Sekunden, hält den NAT-Eintrag der eigenen Router-VM aufrecht |

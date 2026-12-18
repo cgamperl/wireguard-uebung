@@ -11,8 +11,10 @@ export interface Octets {
 // and values from a previous course must not appear in a new browser session.
 const STORAGE_KEY = 'wireguard-octets'
 
-// Only X and Y directly after one of the course prefixes are placeholders.
-const PLACEHOLDER = /\b(172\.20\.1|192\.168|10)\.([XY])\b/g
+// An address starting with one of the course prefixes; every X or Y octet in
+// it is a placeholder, e.g. 192.168.X.0/24 or 10.X.0.Y.
+const PLACEHOLDER = /\b(?:172\.20\.1|192\.168|10)(?:\.(?:\d{1,3}|[XY])){1,3}\b/g
+const OCTET = /\.([XY])(?=\.|$)/g
 
 // "113", " 113 " -> "113"; anything outside 1..254 -> ""
 export function normalize(input: string): string {
@@ -31,13 +33,15 @@ export function applyOctets(root: ParentNode, octets: Octets): void {
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const node = n as Text
     const original = originals.get(node) ?? node.data
-    PLACEHOLDER.lastIndex = 0
-    if (!PLACEHOLDER.test(original)) continue
+    if (!/[XY]/.test(original)) continue
+    const next = original.replace(PLACEHOLDER, (address: string) =>
+      address.replace(OCTET, (match, letter: string) => {
+        const value = letter === 'X' ? octets.x : octets.y
+        return value ? `.${value}` : match
+      }),
+    )
+    if (next === original && !originals.has(node)) continue
     originals.set(node, original)
-    const next = original.replace(PLACEHOLDER, (match, prefix: string, letter: string) => {
-      const value = letter === 'X' ? octets.x : octets.y
-      return value ? `${prefix}.${value}` : match
-    })
     if (node.data !== next) node.data = next
   }
 }

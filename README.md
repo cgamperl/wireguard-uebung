@@ -22,9 +22,10 @@ The sidebar is generated from the `##` headings of each page.
 ## Octet fields
 
 The fields **A** and **B** in the header (`workbook/docs/.vitepress/theme/OctetInput.vue`,
-`octets.ts`) hold the last octet of the two Router-VMs. They replace `X` and `Y` in every
-address that starts with `172.20.1.`, `192.168.` or `10.`, e.g. `192.168.X.0/24`,
-including code blocks, what the copy buttons copy, and the network diagrams.
+`octets.ts`) hold the last octet of the two Router-VMs. They replace every `X` and `Y`
+octet in addresses that start with `172.20.1.`, `192.168.` or `10.`, e.g. `192.168.X.0/24`
+or the client tunnel address `10.X.0.Y`, including code blocks, what the copy buttons
+copy, and the network diagrams.
 
 - Write placeholders only in that form; a bare `X` elsewhere is not replaced.
 - The diagrams in `bilder/` are inlined with `<!--@include: …-->` so that their text can be
