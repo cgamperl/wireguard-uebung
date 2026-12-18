@@ -220,8 +220,7 @@ das von Ihrem Trainer bereitgestellte Paket. Installieren Sie WireGuard sowohl a
 Router-VM als auch auf der Client-VM. Die Installation erfordert Administratorrechte.
 
 Nach der Installation startet die Anwendung und erscheint als Symbol im
-Infobereich der Taskleiste. Das Command-Line-Tool `wg.exe` liegt im
-Installationsverzeichnis `C:\Program Files\WireGuard`.
+Infobereich der Taskleiste.
 
 ### 3. Richten Sie den WireGuard-Server ein
 
@@ -309,54 +308,55 @@ Speichern Sie die Konfiguration, aktivieren Sie den Tunnel aber erst nach der 5.
 
 ### 5. Konfigurieren Sie die Firewall
 
-Die Windows Defender Firewall verhindert die Verbindung an bis zu drei Stellen. Die
-Befehle werden in einer PowerShell mit Administratorrechten ausgeführt.
+Die Windows Defender Firewall verhindert die Verbindung an bis zu drei Stellen. Alle
+Regeln werden in der Verwaltungskonsole „Windows Defender Firewall mit erweiterter
+Sicherheit“ eingerichtet, wie in der „Übung: Windows Defender Firewall“ beschrieben
+(Netzwerk- und Interneteinstellungen, Windows-Firewall, „Erweiterte Einstellungen“).
 
 Wurde die Firewall der Router-VM wie in der „Übung: Routing und NAT“ für alle Netzwerke
 deaktiviert, entfallen die beiden Regeln für die Router-VM. Die Regel für die Client-VM
 ist in jedem Fall erforderlich.
 
-#### Router-VM: eingehender WireGuard-Verkehr
+#### Router-VM: manuelle Regel für WireGuard
 
 WireGuard legt bei der Installation keine Firewall-Regel für den `ListenPort` an.
 Eingehende UDP-Pakete an Port 51820 werden ohne eigene Regel verworfen.
 
-```powershell
-New-NetFirewallRule -DisplayName "WireGuard (UDP 51820)" `
-    -Direction Inbound -Protocol UDP -LocalPort 51820 -Action Allow
-```
+Erstellen Sie unter „Eingehende Regeln“ über „Neue Regel…“ im Aktionsmenü eine
+Zulassungsregel:
+
+| Schritt im Assistenten | Auswahl |
+|---|---|
+| Regeltyp | „Port“ |
+| Protokolle und Ports | „UDP“, „Bestimmte lokale Ports“: 51820 |
+| Aktion | „Verbindung zulassen“ |
+| Profil | alle Profile |
+| Name | „WireGuard – Port 51820 (UDP)“ |
 
 #### Router-VM: ICMP über den Tunnel
 
-Lassen Sie sich nach dem Aktivieren des Tunnels die Netzwerkprofile anzeigen:
+Windows ordnet den Adapter `wg-server` beim Aktivieren des Tunnels dem Profil
+„Öffentliches Netzwerk“ zu. Unter „Firewall- & Netzwerkschutz“ ist das Profil danach als
+„(aktiv)“ gekennzeichnet. Ohne passende Regel bleibt ein Ping auf die Tunnel-Adresse der
+Router-VM daher unbeantwortet.
 
-```powershell
-Get-NetConnectionProfile
-```
-
-Der Adapter `wg-server` erscheint als „Nicht identifiziertes Netzwerk“ im Profil
-„Öffentliches Netzwerk“ (`Public`). In diesem Profil sind eingehende
-ICMP Echo Requests gesperrt, ein Ping auf die Tunnel-Adresse der Router-VM bleibt
-daher unbeantwortet. Die folgende Regel erlaubt ICMP Echo Requests aus dem eigenen
-Tunnel-Netz, unabhängig vom Profil:
-
-```powershell
-New-NetFirewallRule -DisplayName "ICMPv4 Echo aus WireGuard-Netz" `
-    -Direction Inbound -Protocol ICMPv4 -IcmpType 8 `
-    -RemoteAddress 10.113.0.0/24 -Action Allow
-```
+Aktivieren Sie unter „Eingehende Regeln“ die Zulassungsregel „Datei- und
+Druckerfreigabe (Echoanforderung - ICMPv4 eingehend)“ mit einem Rechtsklick und
+„Aktivieren“.
 
 #### Client-VM: ICMP aus dem Tunnel-Netz
 
 Die eigene Client-VM ist das Ziel, auf das die Partner-Client-VM über den Tunnel
-zugreift. Deren Pakete treffen mit einer Source-Adresse aus dem Tunnel-Netz ein, also
-aus einem fremden Netz. Auch hier ist eine Regel erforderlich:
+zugreift. Deren Pakete treffen mit einer Source-Adresse aus dem Tunnel-Netz ein, also aus
+einem fremden Netz.
 
-```powershell
-New-NetFirewallRule -DisplayName "ICMPv4 Echo aus WireGuard-Netz" `
-    -Direction Inbound -Protocol ICMPv4 -IcmpType 8 `
-    -RemoteAddress 10.113.0.0/24 -Action Allow
-```
+Aktivieren Sie auch auf der Client-VM die Regel „Datei- und Druckerfreigabe
+(Echoanforderung - ICMPv4 eingehend)“. Unter Windows 11 existiert diese Regel je Profil
+einmal; aktivieren Sie alle Einträge. Kontrollieren Sie anschließend in den
+Eigenschaften jedes Eintrags die Registerkarte „Bereich“: Ist unter „Remote-IP-Adresse“
+nur „Lokales Subnetz“ eingetragen, beantwortet die Client-VM keine Pings aus dem
+Tunnel-Netz. Fügen Sie in diesem Fall über „Hinzufügen…“ das Tunnel-Netz des eigenen
+Servers hinzu, im Beispiel 10.113.0.0/24.
 
 Aktivieren Sie anschließend auf der Client-VM den Tunnel aus der 4. Aufgabe.
 
@@ -364,31 +364,25 @@ Aktivieren Sie anschließend auf der Client-VM den Tunnel aus der 4. Aufgabe.
 
 Damit die Partner-Client-VM nicht nur die Router-VM, sondern auch das host-only LAN
 dahinter erreicht, muss die Router-VM Pakete vom Adapter `wg-server` an den Adapter „LAN“
-weiterleiten (IP-Forwarding). Prüfen Sie auf der **Router-VM** den Zustand:
+weiterleiten (IP-Forwarding). Für die Adapter „WIFI“ und „LAN“ hat Routing und RAS das
+IP-Forwarding beim Start mit der Option „LAN-Routing“ aktiviert. Der Adapter `wg-server`
+entsteht jedoch erst beim Aktivieren des Tunnels und ist Routing und RAS daher noch nicht
+bekannt.
 
-```powershell
-Get-NetIPInterface -AddressFamily IPv4 |
-    Select-Object InterfaceAlias, Forwarding, ConnectionState
-```
+Starten Sie Routing und RAS auf der **Router-VM** neu, während der Tunnel aktiv ist:
+Öffnen Sie die Verwaltung „Routing und RAS“, klicken Sie mit der rechten Maustaste auf
+den Servernamen und wählen Sie „Alle Aufgaben“, „Neu starten“. Beim Start übernimmt
+Routing und RAS alle vorhandenen Adapter, einschließlich `wg-server`.
 
-Der Adapter `wg-server` wird erst beim Aktivieren des Tunnels angelegt, nachdem Routing
-und RAS gestartet wurde. Steht `Forwarding` bei `wg-server` oder `LAN` auf `Disabled`,
-aktivieren Sie IP-Forwarding für beide Adapter:
-
-```powershell
-Set-NetIPInterface -InterfaceAlias "wg-server","LAN" `
-    -AddressFamily IPv4 -Forwarding Enabled
-```
-
-Nach dem Deaktivieren und erneuten Aktivieren des Tunnels ist die Einstellung erneut zu
-prüfen.
+Wird der Tunnel deaktiviert und erneut aktiviert, legt WireGuard den Adapter neu an.
+Routing und RAS ist dann erneut neu zu starten.
 
 Eine Rückroute ist nicht erforderlich: Die Client-VM im host-only LAN sendet ihre
 Antworten an Adressen aus dem Tunnel-Netz an ihr Standardgateway, die Router-VM. Die
 Router-VM kennt das Tunnel-Netz über den Adapter `wg-server` und stellt die Antwort durch
-den Tunnel zu. Die Pakete erreichen die Client-VM mit ihrer ursprünglichen
-Source-Adresse aus dem Tunnel-Netz; es findet kein Source NAT statt, da NAT nur
-auf der Schnittstelle „WIFI“ aktiv ist.
+den Tunnel zu. Die Pakete erreichen die Client-VM mit ihrer ursprünglichen Source-Adresse
+aus dem Tunnel-Netz; es findet kein Source NAT statt, da NAT nur auf der Schnittstelle
+„WIFI“ aktiv ist.
 
 ### 7. Testen Sie die Verbindung
 
@@ -408,12 +402,9 @@ Die Ausgabe von `tracert -d` zeigt zwei Stationen: zuerst die Tunnel-Adresse der
 Partner-Router-VM (10.113.0.1), danach das Ziel. Die eigene Router-VM und das
 Kursnetzwerk erscheinen nicht, da sie nur die verschlüsselten UDP-Pakete transportieren.
 
-Den Zustand des Tunnels zeigt auf beiden Seiten die WireGuard-Anwendung oder, in einer
-PowerShell mit Administratorrechten, das Command-Line-Tool:
-
-```powershell
-& "C:\Program Files\WireGuard\wg.exe" show
-```
+Den Zustand des Tunnels zeigt auf beiden Seiten die WireGuard-Anwendung: Im Abschnitt
+„Teilnehmer“ des aktiven Tunnels zeigen „Letzter Schlüsseltausch“ und „Übertragen“, ob
+und wie viele Daten durch den Tunnel laufen.
 
 #### Fehlersuche
 
@@ -422,7 +413,7 @@ PowerShell mit Administratorrechten, das Command-Line-Tool:
 | „Letzter Schlüsseltausch“ bleibt leer | Firewall-Regel für UDP 51820 fehlt; `Endpoint` falsch; Public Keys vertauscht oder unvollständig kopiert; statische Paketfilter von Routing und RAS auf der Schnittstelle „WIFI“ |
 | Handshake erfolgt, Test 2 schlägt fehl | ICMP-Regel auf der Router-VM fehlt; `AllowedIPs` auf dem Server enthält nicht die Tunnel-Adresse der Client-VM |
 | Test 2 gelingt, Test 3 schlägt fehl | host-only LAN des Partner-Arbeitsplatzes fehlt in `AllowedIPs` der Client-VM |
-| Test 3 gelingt, Test 4 schlägt fehl | `Forwarding` auf der Partner-Router-VM deaktiviert; ICMP-Regel auf der Partner-Client-VM fehlt |
+| Test 3 gelingt, Test 4 schlägt fehl | Routing und RAS auf der Partner-Router-VM nach dem Aktivieren des Tunnels nicht neu gestartet; Bereich der ICMP-Regel auf der Partner-Client-VM auf „Lokales Subnetz“ beschränkt |
 
 ### 8. Interpretieren Sie die Ergebnisse
 
