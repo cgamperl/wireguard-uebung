@@ -148,10 +148,10 @@ Die Router-VM leitet jetzt in beide Richtungen weiter: Pakete aus dem eigenen ho
 LAN vom Adapter „LAN“ an den Adapter `wg-server`, und Pakete aus dem Tunnel vom Adapter
 `wg-server` an den Adapter „LAN“.
 
-Ob WireGuard den Tunnel beim Speichern neu aufgebaut hat, ist in der Anwendung nicht
-eindeutig erkennbar. Starten Sie Routing und RAS daher auf **beiden Router-VMs** neu, wie
-in der 6. Aufgabe der „Übung: VPN mit WireGuard“ beschrieben: Verwaltung „Routing und
-RAS“, rechte Maustaste auf den Servernamen, „Alle Aufgaben“, „Neu starten“.
+Prüfen Sie auf **beiden Router-VMs** wie in der 6. Aufgabe der „Übung: VPN mit
+WireGuard“ mit `netsh interface ipv4 show interface "wg-server"`, ob die Zeile
+„Weiterleitung“ den Wert `enabled` zeigt, und aktivieren Sie das IP-Forwarding
+andernfalls mit `netsh interface ipv4 set interface "wg-server" forwarding=enabled`.
 
 Eine statische Route ist auf keiner Seite erforderlich. Für jeden Eintrag in `AllowedIPs`
 trägt WireGuard eine Route über den Adapter `wg-server` in die Routingtabelle der
@@ -186,12 +186,12 @@ Router-VMs durch den Tunnel laufen.
 | „Letzter Schlüsseltausch“ des neuen Peers bleibt leer | Public Keys der Router-VMs vertauscht oder unvollständig kopiert; `Endpoint` falsch; Konfiguration nur auf einer Router-VM ergänzt |
 | Handshake erfolgt, Test 1 schlägt fehl | Tunnel-Adresse der eigenen Router-VM fehlt im Bereich der ICMP-Regel auf der Partner-Router-VM |
 | Test 1 gelingt, Test 2 schlägt fehl | host-only LAN des Partner-Arbeitsplatzes fehlt in `AllowedIPs`; Bereich der ICMP-Regel auf der Partner-Router-VM nicht ergänzt |
-| Test 2 gelingt, Test 3 schlägt fehl | Routing und RAS auf der eigenen Router-VM nicht neu gestartet; Tunnel `wg-zu-…` auf der Client-VM noch aktiv |
-| Test 3 gelingt, Test 4 schlägt fehl | Routing und RAS auf der Partner-Router-VM nicht neu gestartet; Bereich der ICMP-Regel auf der Partner-Client-VM nicht ergänzt; eigenes host-only LAN fehlt in den `AllowedIPs` der Partner-Router-VM |
+| Test 2 gelingt, Test 3 schlägt fehl | „Weiterleitung“ des Adapters `wg-server` auf der eigenen Router-VM `disabled`; Tunnel `wg-zu-…` auf der Client-VM noch aktiv |
+| Test 3 gelingt, Test 4 schlägt fehl | „Weiterleitung“ des Adapters `wg-server` auf der Partner-Router-VM `disabled`; Bereich der ICMP-Regel auf der Partner-Client-VM nicht ergänzt; eigenes host-only LAN fehlt in den `AllowedIPs` der Partner-Router-VM |
 
 Zeigt `route print` auf der Router-VM keine Route für das Partner-LAN über den Adapter
-`wg-server`, deaktivieren und aktivieren Sie den Tunnel und starten Sie Routing und RAS
-anschließend erneut neu.
+`wg-server`, deaktivieren und aktivieren Sie den Tunnel und prüfen Sie anschließend die
+„Weiterleitung“ des Adapters erneut.
 
 ## 6. Interpretieren Sie die Ergebnisse
 

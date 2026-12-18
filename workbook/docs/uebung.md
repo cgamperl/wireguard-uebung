@@ -225,18 +225,25 @@ Aktivieren Sie anschließend auf der Client-VM den Tunnel aus der 4. Aufgabe.
 
 Damit die Partner-Client-VM nicht nur die Router-VM, sondern auch das host-only LAN
 dahinter erreicht, muss die Router-VM Pakete vom Adapter `wg-server` an den Adapter „LAN“
-weiterleiten (IP-Forwarding). Für die Adapter „WIFI“ und „LAN“ hat Routing und RAS das
-IP-Forwarding beim Start mit der Option „LAN-Routing“ aktiviert. Der Adapter `wg-server`
-entsteht jedoch erst beim Aktivieren des Tunnels und ist Routing und RAS daher noch nicht
-bekannt.
+weiterleiten (IP-Forwarding). Ob ein Adapter weiterleitet, legt Windows je Adapter fest.
 
-Starten Sie Routing und RAS auf der **Router-VM** neu, während der Tunnel aktiv ist:
-Öffnen Sie die Verwaltung „Routing und RAS“, klicken Sie mit der rechten Maustaste auf
-den Servernamen und wählen Sie „Alle Aufgaben“, „Neu starten“. Beim Start übernimmt
-Routing und RAS alle vorhandenen Adapter, einschließlich `wg-server`.
+Routing und RAS verwaltet nur die Adapter „WIFI“ und „LAN“. Den Adapter `wg-server` bietet
+Routing und RAS nicht als Schnittstelle an; er erscheint weder unter „IPv4“, „Allgemein“
+noch im Dialog „Neue Schnittstelle…“. Das IP-Forwarding des Adapters wird daher in einer
+CMD-Shell geprüft.
 
-Wird der Tunnel deaktiviert und erneut aktiviert, legt WireGuard den Adapter neu an.
-Routing und RAS ist dann erneut neu zu starten.
+Zeigen Sie auf der **Router-VM** bei aktivem Tunnel die Einstellungen des Adapters an:
+
+```
+netsh interface ipv4 show interface "wg-server"
+```
+
+Die Zeile „Weiterleitung“ muss den Wert `enabled` zeigen. Zeigt sie `disabled`, aktivieren
+Sie das IP-Forwarding in einer CMD-Shell mit Administratorrechten:
+
+```
+netsh interface ipv4 set interface "wg-server" forwarding=enabled
+```
 
 Eine Rückroute ist nicht erforderlich: Die Client-VM im host-only LAN sendet ihre
 Antworten an Adressen aus dem Tunnel-Netz an ihr Standardgateway, die Router-VM. Die
@@ -274,7 +281,7 @@ und wie viele Daten durch den Tunnel laufen.
 | „Letzter Schlüsseltausch“ bleibt leer | Firewall-Regel für UDP 51820 fehlt; `Endpoint` falsch; Public Keys vertauscht oder unvollständig kopiert; statische Paketfilter von Routing und RAS auf der Schnittstelle „WIFI“ |
 | Handshake erfolgt, Test 2 schlägt fehl | ICMP-Regel auf der Router-VM fehlt; `AllowedIPs` auf dem Server enthält nicht die Tunnel-Adresse der Client-VM |
 | Test 2 gelingt, Test 3 schlägt fehl | host-only LAN des Partner-Arbeitsplatzes fehlt in `AllowedIPs` der Client-VM |
-| Test 3 gelingt, Test 4 schlägt fehl | Routing und RAS auf der Partner-Router-VM nach dem Aktivieren des Tunnels nicht neu gestartet; Bereich der ICMP-Regel auf der Partner-Client-VM auf „Lokales Subnetz“ beschränkt |
+| Test 3 gelingt, Test 4 schlägt fehl | „Weiterleitung“ des Adapters `wg-server` auf der Partner-Router-VM `disabled`; Bereich der ICMP-Regel auf der Partner-Client-VM auf „Lokales Subnetz“ beschränkt |
 
 ## 8. Interpretieren Sie die Ergebnisse
 
